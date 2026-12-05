@@ -6,13 +6,15 @@
 
 ## 快速开始
 
+**在线访问（GitHub Pages）**：<https://benson0723.github.io/probability-learning-platform/>
+
+也可以克隆到本地离线使用：
+
 ```bash
 git clone https://github.com/Benson0723/probability-learning-platform.git
 cd probability-learning-platform
 open index.html        # macOS；Windows 双击 index.html 即可
 ```
-
-也可以直接在线预览：<https://benson0723.github.io/probability-learning-platform/>（若已开启 GitHub Pages）。
 
 ## 功能模块
 
