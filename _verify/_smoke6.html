@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css"><link rel="stylesheet" href="../css/style.css"></head><body>
+<header id="topbar"><nav id="nav"></nav><div class="toolbar">
+<button id="btn-play"></button><button id="btn-pause"></button><button id="btn-step"></button>
+<button id="btn-reset"></button><button id="btn-full"></button>
+<select id="speed"><option value="1">1×</option></select><input id="seed"><button id="btn-reseed"></button><button id="btn-state"></button>
+</div></header>
+<main id="stage"><aside id="sidebar"></aside><section id="center"><div id="view-title"></div><div id="canvas-area"></div><div id="footer-note"></div></section><aside id="ctrl"></aside></main>
+<footer id="stepper" hidden><div class="stp-head"><strong id="stp-title"></strong><span id="stp-progress"></span><span class="stp-btns"><button id="stp-prev"></button><button id="stp-next"></button><button id="stp-replay"></button><select id="stp-jump"></select><button id="stp-close"></button></span></div><p id="stp-text"></p></footer>
+<pre id="result" style="position:fixed;bottom:4px;left:6px;background:#fff;color:#000;z-index:99;font-size:11px;max-width:96%;white-space:pre-wrap">PENDING</pre>
+<script src="../vendor/katex/katex.min.js"></script><script src="../vendor/katex/auto-render.min.js"></script>
+<script src="../js/latex.js"></script>
+<script src="../js/kernel.js"></script><script src="../js/plot.js"></script><script src="../js/main.js"></script>
+<script src="../js/m1.js"></script><script src="../js/m2.js"></script><script src="../js/m3.js"></script><script src="../js/m4.js"></script>
+<script src="../js/exercises.js"></script><script src="../js/tests.js"></script><script src="../js/help.js"></script>
+<script src="../js/knowledge.js"></script><script src="../js/exercises_book.js"></script><script src="../js/cases.js"></script>
+<script>
+/* 运行时题目公式校验：把每个生成器在多个种子下跑一遍，
+   校验 text / hints / solution / options / ans 里的 $...$ 片段能否被 KaTeX 解析，
+   并检查 $ 是否成对（模板插值被截断的典型症状）。 */
+const bad = [];
+const odd = [];
+let nQ = 0, nSeg = 0;
+const SEEDS = [1, 7, 42, 2026, 99991, 123456, 777, 31337];
+
+function checkStr(label, s) {
+  if (typeof s !== 'string' || !s.includes('$')) return;
+  const cnt = (s.match(/\$/g) || []).length;
+  if (cnt % 2) { odd.push(label + ' :: ' + s.slice(0, 90)); return; }
+  const re = /\$(\$?)([^$]{1,400}?)\1\$/g;
+  let m;
+  while ((m = re.exec(s))) {
+    nSeg++;
+    try { katex.renderToString(m[2], { throwOnError: true, strict: false, trust: false }); }
+    catch (e) { bad.push(label + '  $' + m[2].slice(0, 60) + '$  → ' + String(e.message).split('\n')[0].slice(0, 70)); }
+  }
+}
+function checkQ(label, q) {
+  nQ++;
+  checkStr(label + '.text', q.text);
+  (q.hints || []).forEach((h, i) => checkStr(label + '.hint' + (i + 1), h));
+  checkStr(label + '.solution', q.solution);
+  (q.options || []).forEach((o, i) => checkStr(label + '.opt' + (i + 1), o));
+  checkStr(label + '.ans', q.ans);
+}
+try {
+  App.init();
+  /* 练习挑战生成器 */
+  for (const [mod, gens] of Object.entries(EX.gens)) {
+    for (const [key, gen] of Object.entries(gens)) {
+      for (const sd of SEEDS) {
+        try { checkQ(`${mod}/${key}/seed${sd}`, gen(K.mulberry32(sd))); }
+        catch (e) { bad.push(`${mod}/${key}/seed${sd} 生成异常：${e.message}`); }
+      }
+    }
+  }
+  /* 章节自测题库 */
+  for (const [mod, pool] of Object.entries(QZ.chapters)) {
+    pool.forEach((it, i) => {
+      for (const sd of SEEDS) {
+        try { checkQ(`${mod}/qz${i}(${it.sec})/seed${sd}`, it.gen(K.mulberry32(sd))); }
+        catch (e) { bad.push(`${mod}/qz${i}/seed${sd} 生成异常：${e.message}`); }
+      }
+    });
+  }
+} catch (e) { bad.push('FATAL ' + e.message); }
+document.getElementById('result').textContent =
+  `题目实例 ${nQ}，公式片段 ${nSeg}\nKaTeX解析失败=${bad.length}\n` +
+  (bad.length ? bad.slice(0, 25).join('\n') + '\n' : '') +
+  `美元符不成对=${odd.length}\n` + (odd.length ? odd.slice(0, 25).join('\n') : '');
+</script></body></html>

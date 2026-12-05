@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+
+# WorkBuddy / 编辑器
+.workbuddy/
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css"><link rel="stylesheet" href="../css/style.css"></head><body>
+<header id="topbar"><nav id="nav"></nav><div class="toolbar">
+<button id="btn-play"></button><button id="btn-pause"></button><button id="btn-step"></button>
+<button id="btn-reset"></button><button id="btn-full"></button>
+<select id="speed"><option value="1">1×</option></select><input id="seed"><button id="btn-reseed"></button><button id="btn-state"></button>
+</div></header>
+<main id="stage"><aside id="sidebar"></aside><section id="center"><div id="view-title"></div><div id="canvas-area"></div><div id="footer-note"></div></section><aside id="ctrl"></aside></main>
+<footer id="stepper" hidden><div class="stp-head"><strong id="stp-title"></strong><span id="stp-progress"></span><span class="stp-btns"><button id="stp-prev"></button><button id="stp-next"></button><button id="stp-replay"></button><select id="stp-jump"></select><button id="stp-close"></button></span></div><p id="stp-text"></p></footer>
+<script src="../vendor/katex/katex.min.js"></script><script src="../vendor/katex/auto-render.min.js"></script>
+<script src="../js/latex.js"></script>
+<script src="../js/kernel.js"></script><script src="../js/plot.js"></script><script src="../js/main.js"></script>
+<script src="../js/m1.js"></script><script src="../js/m2.js"></script><script src="../js/m3.js"></script><script src="../js/m4.js"></script>
+<script src="../js/exercises.js"></script><script src="../js/tests.js"></script><script src="../js/help.js"></script>
+<script src="../js/knowledge.js"></script><script src="../js/exercises_book.js"></script><script src="../js/cases.js"></script>
+<script>
+/* 截图页：#视图id&hints=3&sol=1&seed=2026&bk=1（bk=1 时练习挑战强制取教材题） */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const [id, ...rest] = decodeURIComponent(location.hash.slice(1)).split('&');
+  const opt = Object.fromEntries(rest.map(s => s.split('=')));
+  if (opt.seed) App.seed = +opt.seed;
+  App.init();
+  if (opt.seed) { const i = document.getElementById('seed'); i.value = opt.seed; App.setSeed(+opt.seed); }
+  App.show(id);
+  await sleep(250);
+  if (opt.bk) {                       /* 练习挑战：翻到一道教材习题 */
+    const v = App.views[id];
+    for (let k = 0; k < 40; k++) {
+      v.nextQ();
+      if (v.st.q && v.st.q.src) break;
+    }
+    await sleep(120);
+  }
+  const n = +(opt.hints || 0);
+  for (let k = 0; k < n; k++) {
+    const b = [...document.querySelectorAll('.btn-row button')].find(x => /提示/.test(x.textContent));
+    if (b) b.click();
+    await sleep(60);
+  }
+  if (opt.sol) {
+    const b = [...document.querySelectorAll('.btn-row button')].find(x => /完整解析/.test(x.textContent));
+    if (b) b.click();
+    await sleep(120);
+  }
+  if (opt.ans) {                      /* 案例分析：展开全部「显示答案」 */
+    for (const b of [...document.querySelectorAll('button')].filter(x => /显示答案/.test(x.textContent))) {
+      b.click(); await sleep(60);
+    }
+    await sleep(150);
+  }
+  await sleep(300);
+})();
+</script></body></html>

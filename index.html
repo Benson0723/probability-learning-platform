@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概率论交互式学习平台（茆诗松·第三版）</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="logo">Σ</span>
+    <div>
+      <h1>概率论交互式学习平台</h1>
+      <p class="sub">茆诗松《概率论与数理统计教程》（第三版） · 48 学时 · 断网可用</p>
+    </div>
+  </div>
+  <nav id="nav" aria-label="模块导航"></nav>
+  <div class="toolbar" role="toolbar" aria-label="全局控制">
+    <button id="btn-play"  title="播放（空格）">▶ 播放</button>
+    <button id="btn-pause" title="暂停（空格）">⏸ 暂停</button>
+    <button id="btn-step"  title="单步">⏭ 单步</button>
+    <button id="btn-reset" title="重置（R）">⟲ 重置</button>
+    <button id="btn-full"  title="全屏（F）">⛶ 全屏</button>
+    <label class="speed">速度
+      <select id="speed" aria-label="速度调节">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2×</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+    <label class="seed">种子
+      <input id="seed" value="2026" inputmode="numeric" aria-label="随机种子">
+      <button id="btn-reseed" title="换一个种子">🎲</button>
+    </label>
+    <button id="btn-state" title="把当前视图与参数编码为网址，便于课堂复现">🔗 状态链接</button>
+  </div>
+</header>
+
+<main id="stage">
+  <aside id="sidebar" aria-label="子视图列表"></aside>
+  <section id="center">
+    <div id="view-title"></div>
+    <div id="canvas-area"></div>
+    <div id="footer-note"></div>
+  </section>
+  <aside id="ctrl" aria-label="控制面板"></aside>
+</main>
+
+<footer id="stepper" hidden>
+  <div class="stp-head">
+    <strong id="stp-title"></strong>
+    <span id="stp-progress"></span>
+    <span class="stp-btns">
+      <button id="stp-prev">◀ 上一步</button>
+      <button id="stp-next">下一步 ▶</button>
+      <button id="stp-replay">↻ 重播</button>
+      <select id="stp-jump" aria-label="跳步"></select>
+      <button id="stp-close">✕ 退出讲解</button>
+    </span>
+  </div>
+  <p id="stp-text"></p>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/latex.js"></script>
+<script src="js/kernel.js"></script>
+<script src="js/plot.js"></script>
+<script src="js/main.js"></script>
+<script src="js/m1.js"></script>
+<script src="js/m2.js"></script>
+<script src="js/m3.js"></script>
+<script src="js/m4.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/help.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/exercises_book.js"></script>
+<script src="js/cases.js"></script>
+<script>App.init();</script>
+</body>
+</html>

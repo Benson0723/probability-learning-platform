@@ -1,0 +1,92 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css"><link rel="stylesheet" href="../css/style.css"></head><body>
+<header id="topbar"><nav id="nav"></nav><div class="toolbar">
+<button id="btn-play"></button><button id="btn-pause"></button><button id="btn-step"></button>
+<button id="btn-reset"></button><button id="btn-full"></button>
+<select id="speed"><option value="1">1×</option></select><input id="seed"><button id="btn-reseed"></button><button id="btn-state"></button>
+</div></header>
+<main id="stage"><aside id="sidebar"></aside><section id="center"><div id="view-title"></div><div id="canvas-area"></div><div id="footer-note"></div></section><aside id="ctrl"></aside></main>
+<footer id="stepper" hidden><div class="stp-head"><strong id="stp-title"></strong><span id="stp-progress"></span><span class="stp-btns"><button id="stp-prev"></button><button id="stp-next"></button><button id="stp-replay"></button><select id="stp-jump"></select><button id="stp-close"></button></span></div><p id="stp-text"></p></footer>
+<pre id="result" style="position:fixed;bottom:4px;left:6px;background:#fff;color:#000;z-index:99;font-size:11px;max-width:96%;white-space:pre-wrap">PENDING</pre>
+<script src="../vendor/katex/katex.min.js"></script><script src="../vendor/katex/auto-render.min.js"></script>
+<script src="../js/latex.js"></script>
+<script src="../js/kernel.js"></script><script src="../js/plot.js"></script><script src="../js/main.js"></script>
+<script src="../js/m1.js"></script><script src="../js/m2.js"></script><script src="../js/m3.js"></script><script src="../js/m4.js"></script>
+<script src="../js/exercises.js"></script><script src="../js/tests.js"></script><script src="../js/help.js"></script>
+<script src="../js/knowledge.js"></script><script src="../js/exercises_book.js"></script><script src="../js/cases.js"></script>
+<script>
+const log = [];
+const bad = [];
+const origErr = console.error;
+console.error = (...a) => { bad.push(String(a[0]).slice(0, 90)); origErr(...a); };
+window.addEventListener('error', e => bad.push('WINERR ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  try {
+    App.init();
+    log.push('题库规模：' + Object.entries(BK).map(([m, a]) => m + '=' + a.length).join(' ') +
+             '；EX.gens：' + Object.entries(EX.gens).map(([m, o]) => m + '=' + Object.keys(o).length).join(' '));
+    for (const mod of ['m1', 'm2', 'm3', 'm4']) {
+      App.show(mod + '-quiz');
+      await sleep(120);
+      const v = App.views[mod + '-quiz'];
+      const qs = v.st.qs;
+      const secs = [...new Set(qs.map(q => q.sec))].sort();
+      const bySec = {};
+      qs.forEach(q => { bySec[q.sec] = (bySec[q.sec] || 0) + 1; });
+      log.push(`${mod}-quiz：题库 ${v.st.poolSize}，本卷 ${qs.length} 题，覆盖小节 ${secs.join('/')}，分布 ${JSON.stringify(bySec)}`);
+      log.push(`  pickQuiz 直测：` + JSON.stringify(pickQuiz(QZ.chapters[mod], App.rng(12345), 10).map(q => q.sec)));
+      /* 自动作答：每题直接填正确答案 */
+      let okCount = 0;
+      for (let i = 0; i < qs.length; i++) {
+        const q = qs[i];
+        const q0 = v.st.idx;
+        if (q0 !== i) { log.push(`  ! 当前题号 ${q0} ≠ ${i}`); }
+        if (q.type === 'calc') {
+          const f = document.getElementById('qz-field');
+          if (!f) { log.push(`  ✗ 第${i + 1}题找不到输入框`); continue; }
+          f.value = String(q.ans);
+          const btn = [...document.querySelectorAll('.ex-input button')].find(b => /提交/.test(b.textContent));
+          btn.click();
+        } else {
+          /* 选项渲染成 KaTeX 后文本会变，改用「渲染前文本」比对 */
+          const btns = [...document.querySelectorAll('.choice-btn')];
+          const btn = btns.find(b => (b.dataset.raw || b.textContent).trim() === String(q.ans).trim());
+          if (!btn) { log.push(`  ✗ 第${i + 1}题找不到选项；现有 ${btns.map(b => (b.dataset.raw || b.textContent).slice(0, 12)).join(' | ')}`); continue; }
+          btn.click();
+        }
+        await sleep(40);
+        const vd = document.getElementById('qz-verdict');
+        if (vd && vd.className.includes('ok')) okCount++;
+        else log.push(`  ✗ 第${i + 1}题（${q.sec}）判定失败：${vd ? vd.textContent.slice(0, 50) : '无判定'}`);
+        /* 下一题 */
+        const nxt = document.getElementById('qz-next');
+        if (nxt && !nxt.disabled) nxt.click();
+        await sleep(40);
+      }
+      /* 交卷 */
+      const fin = document.getElementById('qz-finish');
+      if (fin) { fin.click(); await sleep(150); }
+      else log.push('  ✗ 找不到交卷按钮');
+      const rec = JSON.parse(localStorage.getItem('prob_quiz') || '{}')[mod];
+      log.push(`  自动作答正确 ${okCount}/${qs.length}；入库记录 ${rec?.length || 0} 条，最近一次 ${rec?.[0]?.ok}/${rec?.[0]?.total}，标注示例 ${JSON.stringify((rec?.[0]?.results || []).slice(0, 3))}`);
+      if (rec?.[0]?.results?.some(r => !r.sec || !r.obj)) log.push('  ✗ 入库缺章节/目标标注');
+    }
+    /* 练习挑战：抽 8 题看是否含教材题 */
+    App.show('practice');
+    await sleep(100);
+    let bk = 0, dup = 0, prev = '';
+    for (let i = 0; i < 8; i++) {
+      App.views['practice'].nextQ();
+      const q = App.views['practice'].st.q;
+      if (q.src) bk++;
+      if (q.text === prev) dup++;
+      prev = q.text;
+    }
+    log.push(`练习挑战连抽 8 题：教材习题 ${bk} 题，连续重复 ${dup} 次`);
+    if (dup) log.push('  ✗ 出现连续重复题');
+  } catch (e) { bad.push('FATAL ' + e.message + ' @ ' + (e.stack || '').split('\n')[1]); }
+  document.getElementById('result').textContent = log.join('\n') + '\n\nERRORS=' + (bad.length ? bad.join(' | ') : '0');
+})();
+</script></body></html>
