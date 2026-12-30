@@ -45,7 +45,10 @@ js/cases.js           案例分析（14 个案例 + 实算内核）
 js/help.js            使用说明
 js/tests.js           内核自测（38 项）
 vendor/katex/         KaTeX 0.16.11（本地化，仅含 woff2 字体，零外部请求）
+docs/                 案例库全文《概率论课程应用案例库_2026.md / .pdf》
 _verify/              回归验证脚本（见下）
+_tools/               一次性迁移与修复脚本（LaTeX 转换、公式修复、静态校验）
+_backup/              历史版本备份（仅本地保存，已被 .gitignore 排除）
 ```
 
 脚本加载顺序：`kernel → plot → main → m1~m4 → exercises → tests → help → knowledge → exercises_book → cases`

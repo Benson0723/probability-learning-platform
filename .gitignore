@@ -5,6 +5,13 @@
 .Rhistory
 .RData
 
+# Python
+__pycache__/
+*.pyc
+
+# 历史版本备份（仅本地保存，不进仓库）
+_backup/
+
 # WorkBuddy / 编辑器
 .workbuddy/
 *.swp
