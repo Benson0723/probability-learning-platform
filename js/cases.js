@@ -10,7 +10,8 @@
  *  · 视图 id    m1-case … m4-case，挂在各模块组内（知识点目录之后、自测之前）
  *  · 记录       「已掌握」存 localStorage(prob_caseread)，计入过程考核统计
  *
- * 数据来源与口径见站点目录 docs/ 下的《概率论课程应用案例库_2026.md》。
+ * 数据来源与口径见站点目录 docs/ 下的《概率论课程应用案例库_2026.md》，
+ * 线上 PDF：https://benson0723.github.io/probability-learning-platform/docs/概率论课程应用案例库_2026.pdf
  * ===================================================================== */
 
 /* ======================= 一、实算内核（无 DOM） ======================= */
@@ -735,7 +736,9 @@ const CASES = {
           }
         });
         ctl.header('数据说明');
-        ctl.hint('案例中的统计数字与来源日期见 docs/ 目录下的《概率论课程应用案例库_2026.md》。' +
+        ctl.hint('案例中的统计数字与来源日期见《概率论课程应用案例库_2026》：' +
+          '<a href="https://benson0723.github.io/probability-learning-platform/docs/%E6%A6%82%E7%8E%87%E8%AE%BA%E8%AF%BE%E7%A8%8B%E5%BA%94%E7%94%A8%E6%A1%88%E4%BE%8B%E5%BA%93_2026.pdf" target="_blank" rel="noopener noreferrer">在线阅读 PDF</a>' +
+          '（本地副本在 <code>docs/</code> 目录）。' +
           '教学用近似（如抽卡概率参数）已在对应案例的「诚实性提示」中标注，阅读时请一并留意。');
 
         const wrap = el('div', 'kp-wrap');

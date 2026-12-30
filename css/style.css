@@ -107,6 +107,9 @@ input{cursor:text;background:#0C1228}
   font-family:"Cambria Math",Georgia,serif;
 }
 .hintbox{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:9px}
+.hintbox a,.help-body a{color:var(--theory);text-decoration:none;border-bottom:1px dotted var(--theory)}
+.hintbox a:hover,.help-body a:hover{color:#fff;border-bottom-style:solid}
+.hintbox a:focus-visible,.help-body a:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;margin-right:5px}
 .tag.theory{background:rgba(76,201,240,.15);color:var(--theory)}
 .tag.cum{background:rgba(255,183,3,.15);color:var(--cum)}
